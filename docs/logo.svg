@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <radialGradient id="g" cx="35%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#3fb0a6"/>
+      <stop offset="1" stop-color="#14504f"/>
+    </radialGradient>
+  </defs>
+  <circle cx="48" cy="48" r="44" fill="url(#g)" stroke="#0b0f14" stroke-width="4"/>
+  <!-- toon character head with ink outline -->
+  <circle cx="48" cy="44" r="20" fill="#ecebe4" stroke="#141414" stroke-width="3.5"/>
+  <path d="M28.5 41 A20 20 0 0 1 67.5 41 Q60 31 48 31 Q36 31 28.5 41 Z" fill="#161616"/>
+  <circle cx="41" cy="46" r="2.4" fill="#141414"/>
+  <circle cx="55" cy="46" r="2.4" fill="#141414"/>
+  <path d="M43 54 H53" stroke="#141414" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- role tag -->
+  <rect x="26" y="70" width="44" height="11" rx="2.5" fill="#c4611f" stroke="#fff" stroke-width="1.5"/>
+  <text x="48" y="78.6" font-family="Arial, sans-serif" font-size="8" font-weight="800" fill="#fff" text-anchor="middle">3D</text>
+</svg>

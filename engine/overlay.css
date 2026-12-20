@@ -1,0 +1,84 @@
+:root { --u: 1px; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #000; overflow: hidden; }
+#stage { position: relative; width: var(--w); height: var(--h); overflow: hidden;
+  font-family: "Inter", "Helvetica Neue", Arial, "Liberation Sans", "DejaVu Sans", sans-serif; }
+#gl, #insert, #overlay, #fade { position: absolute; inset: 0; width: 100%; height: 100%; }
+#insert { display: none; overflow: hidden; }
+#overlay { pointer-events: none; }
+#fade { background: #000; opacity: 0; pointer-events: none; }
+
+/* film grain + vignette, like the reference look */
+#stage::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.38) 100%); }
+
+/* channel badge (your own brand, from story.brand) */
+#brand { position: absolute; left: calc(var(--u) * 26); top: calc(var(--u) * 118); display: flex; align-items: center; gap: calc(var(--u) * 14); z-index: 5; }
+#brand .logo { width: calc(var(--u) * 64); height: calc(var(--u) * 64); border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--brand2), var(--brand) 70%);
+  border: calc(var(--u) * 3) solid rgba(255,255,255,.85); box-shadow: 0 calc(var(--u)*3) calc(var(--u)*10) rgba(0,0,0,.45); display: grid; place-items: center; }
+#brand .logo span { color: #fff; font-weight: 800; font-size: calc(var(--u) * 24); letter-spacing: calc(var(--u) * -1); }
+#brand .name { color: #fff; font-weight: 700; font-size: calc(var(--u) * 26); text-shadow: 0 calc(var(--u)*2) calc(var(--u)*4) rgba(0,0,0,.8); }
+#handle { position: absolute; right: calc(var(--u) * 26); bottom: calc(var(--u) * 150); color: rgba(255,255,255,.55); font-size: calc(var(--u) * 18); font-weight: 600; z-index: 5; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+
+/* role tag above a character */
+.tag { position: absolute; transform: translate(-50%, -100%); padding: calc(var(--u)*3) calc(var(--u)*9); color: #fff; font-weight: 800; font-size: calc(var(--u)*15);
+  letter-spacing: calc(var(--u)*.4); text-transform: uppercase; white-space: nowrap; border-radius: calc(var(--u)*3); border: calc(var(--u)*1.5) solid rgba(255,255,255,.75);
+  box-shadow: 0 calc(var(--u)*2) calc(var(--u)*5) rgba(0,0,0,.45); }
+
+/* speech bubble */
+.bubble { position: absolute; max-width: calc(var(--u)*330); padding: calc(var(--u)*14) calc(var(--u)*20); background: #efe9cf; color: #161616; font-weight: 700;
+  font-size: calc(var(--u)*24); line-height: 1.22; text-align: center; border: calc(var(--u)*3) solid #151515; border-radius: calc(var(--u)*22);
+  box-shadow: 0 calc(var(--u)*4) calc(var(--u)*10) rgba(0,0,0,.35); transform-origin: 0% 100%; }
+.bubble::after { content: ""; position: absolute; left: calc(var(--u)*-14); bottom: calc(var(--u)*6); width: calc(var(--u)*26); height: calc(var(--u)*20);
+  background: #efe9cf; border-left: calc(var(--u)*3) solid #151515; border-bottom: calc(var(--u)*3) solid #151515; transform: skewX(40deg) rotate(8deg); border-radius: 0 0 0 calc(var(--u)*6); }
+.bubble.left { transform-origin: 100% 100%; }
+.bubble.left::after { left: auto; right: calc(var(--u)*-14); border-left: none; border-right: calc(var(--u)*3) solid #151515; transform: skewX(-40deg) rotate(-8deg); border-radius: 0 0 calc(var(--u)*6) 0; }
+.redact { display: inline-block; background: #111; color: transparent; border-radius: 2px; padding: 0 .2em; }
+
+/* date / chapter caption */
+.caption { position: absolute; left: 50%; transform: translateX(-50%); min-width: calc(var(--u)*560); max-width: 94%; padding: calc(var(--u)*16) calc(var(--u)*30); text-align: center;
+  background: rgba(12,14,14,.72); border: calc(var(--u)*1.5) solid rgba(230,230,220,.55); color: #f1efe6; }
+.caption .t { font-family: "Cormorant Garamond", "EB Garamond", Georgia, "DejaVu Serif", serif; font-size: calc(var(--u)*34); white-space: nowrap; letter-spacing: calc(var(--u)*1); }
+.caption .s { font-weight: 600; font-size: calc(var(--u)*22); margin-top: calc(var(--u)*6); color: #e2e0d6; }
+
+/* ---------- inserts (2D close-ups) ---------- */
+.ins-chat { position: absolute; inset: 0; background: radial-gradient(circle at 50% 40%, #2a3134, #0d1112 75%); }
+.phone { position: absolute; left: 50%; top: 50%; width: 64%; height: 66%; transform: translate(-50%,-50%) rotate(-4deg); background: #0c0c0c; border-radius: calc(var(--u)*56); padding: calc(var(--u)*16);
+  box-shadow: 0 calc(var(--u)*30) calc(var(--u)*60) rgba(0,0,0,.6), inset 0 0 0 calc(var(--u)*3) #333; }
+.screen { width: 100%; height: 100%; border-radius: calc(var(--u)*42); background: #e9e6df; overflow: hidden; display: flex; flex-direction: column; }
+.chathead { background: #f6f5f2; padding: calc(var(--u)*46) calc(var(--u)*24) calc(var(--u)*16); display: flex; gap: calc(var(--u)*14); align-items: center; border-bottom: 1px solid #d8d5cc; }
+.chathead .av { width: calc(var(--u)*52); height: calc(var(--u)*52); border-radius: 50%; background: #5c7a62; }
+.chathead b { display: block; font-size: calc(var(--u)*24); color: #1a1a1a; }
+.chathead small { font-size: calc(var(--u)*16); color: #777; }
+.msgs { flex: 1; padding: calc(var(--u)*20); display: flex; flex-direction: column; gap: calc(var(--u)*14); justify-content: flex-end; }
+.msg { align-self: flex-start; max-width: 82%; background: #fff; border-radius: calc(var(--u)*16); padding: calc(var(--u)*12) calc(var(--u)*16); font-size: calc(var(--u)*22); color: #1b1b1b; box-shadow: 0 1px 1px rgba(0,0,0,.12); }
+.msg.me { align-self: flex-end; background: #d9f1cf; }
+.msg .who { font-size: calc(var(--u)*16); font-weight: 700; color: #3c7d52; margin-bottom: calc(var(--u)*3); }
+.msg .time { font-size: calc(var(--u)*13); color: #888; text-align: right; margin-top: calc(var(--u)*4); }
+.msg img, .msg .pic { width: 100%; height: calc(var(--u)*150); border-radius: calc(var(--u)*10); background: linear-gradient(#8e9a94, #5d6a62); margin-bottom: calc(var(--u)*6); }
+.daystamp { align-self: center; font-size: calc(var(--u)*15); color: #666; background: #d7e3ea; padding: calc(var(--u)*4) calc(var(--u)*12); border-radius: calc(var(--u)*8); }
+
+.ins-wall { position: absolute; inset: 0; background: repeating-linear-gradient(#e6e1cd 0 calc(var(--u)*58), #cfc9b2 calc(var(--u)*58) calc(var(--u)*61)); }
+.cal { position: absolute; left: 4%; top: 22%; width: 92%; background: #f4f2ea; box-shadow: 0 calc(var(--u)*14) calc(var(--u)*30) rgba(0,0,0,.35); transform: rotate(1.5deg); }
+.cal .hd { background: #c9302c; color: #fff; font-weight: 800; font-size: calc(var(--u)*58); padding: calc(var(--u)*14) calc(var(--u)*22); }
+.cal table { width: 100%; border-collapse: collapse; }
+.cal th { font-size: calc(var(--u)*24); padding: calc(var(--u)*8); color: #333; border: 1px solid #c8c4b8; }
+.cal td { height: calc(var(--u)*118); vertical-align: top; border: 1px solid #c8c4b8; position: relative; font-size: calc(var(--u)*32); font-weight: 700; padding: calc(var(--u)*6) calc(var(--u)*10); color: #222; }
+.cal td small { position: absolute; left: calc(var(--u)*8); bottom: calc(var(--u)*8); font-size: calc(var(--u)*14); font-weight: 600; color: #2a5ea8; }
+.cal svg { position: absolute; inset: 8%; width: 84%; height: 84%; overflow: visible; }
+
+.ins-doc { position: absolute; inset: 0; background: #2b2f2c; }
+.paper { position: absolute; left: 3%; top: 16%; width: 94%; background: #f7f7f2; padding: calc(var(--u)*30); transform: rotate(-1.5deg);
+  background-image: repeating-linear-gradient(#f7f7f2 0 calc(var(--u)*55), #c9d6e6 calc(var(--u)*55) calc(var(--u)*57)); box-shadow: 0 calc(var(--u)*20) calc(var(--u)*40) rgba(0,0,0,.5); }
+.paper h2 { font-size: calc(var(--u)*30); color: #1e2c55; margin-bottom: calc(var(--u)*12); display: flex; justify-content: space-between; }
+.paper h2 small { font-size: calc(var(--u)*18); color: #555; }
+.paper table { width: 100%; border-collapse: collapse; font-style: italic; }
+.paper th { text-align: left; font-size: calc(var(--u)*18); color: #444; font-style: normal; padding: calc(var(--u)*6); }
+.paper td { font-size: calc(var(--u)*24); color: #1e3a8a; font-weight: 700; padding: calc(var(--u)*13) calc(var(--u)*6); white-space: nowrap; }
+.paper tr.hl td { background: rgba(255,230,0,.35); }
+
+.ins-map { position: absolute; inset: 0; background: #9fae9b; }
+.ins-map svg { width: 100%; height: 100%; }
+.pin-label { font: 800 calc(var(--u)*26) Arial, sans-serif; }
+
+.ins-title { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
