@@ -1,63 +1,19 @@
 {
-  "title": "Contoh edukasi santai: Kenapa kopi bikin melek?",
+  "title": "Kenapa Kopi Bikin Melek?",
   "output": { "name": "edukasi-kopi" },
   "brand": { "name": "Nama Channel", "initials": "NC", "handle": "@namachannel", "color": "#3b5b8a", "color2": "#6f95c9" },
-  "sound": { "music": "lofi", "musicVolume": 0.7 },
+  "sound": { "music": "lofi", "musicVolume": 0.6 },
+  "cast": {
+    "dimas": { "label": "Dimas", "labelColor": "orange", "wear": "hoodie", "look": { "top": "#b8622c", "bottom": "#39485a", "hairstyle": "messy" } },
+    "sari": { "label": "Sari", "labelColor": "blue", "wear": "shirt", "look": { "top": "#3f6285", "bottom": "#2f3237", "hairstyle": "bob", "glasses": true, "lips": true } }
+  },
+  "locations": { "kafe": { "set": "room", "time": "morning", "room": { "kind": "cafe", "floor": "wood", "wall": "#d9c6a0", "trim": "#6b4226", "fan": true } }, "kelas": { "set": "room", "room": { "kind": "classroom", "text": "KAFEIN", "sub": "si penyamar" } } },
   "scenes": [
-    {
-      "duration": 3.6,
-      "set": "room",
-      "room": { "wall": "#e8dcc6", "trim": "#7a4b2a", "floor": "wood" },
-      "characters": [
-        { "id": "a", "pos": [-0.8, 0, 0.3], "rot": 35, "look": { "top": "#c4611f" }, "pose": "sit", "label": "Dimas", "labelColor": "orange", "face": "tired" },
-        { "id": "b", "pos": [0.9, 0, 0.1], "rot": -35, "look": { "top": "#3b5b8a" }, "pose": "sit", "label": "Sari", "labelColor": "blue", "face": "smile" }
-      ],
-      "props": [
-        { "type": "table", "pos": [0.05, 0, 0.9] }, { "type": "cup", "pos": [-0.2, 0, 0.9] }, { "type": "cup", "pos": [0.3, 0, 0.8], "color": "#6b3a22" },
-        { "type": "chair", "pos": [-0.8, 0, 0.3], "rot": 35 }, { "type": "chair", "pos": [0.9, 0, 0.1], "rot": -35 },
-        { "type": "plant", "pos": [-3.2, 0, -2.4] }, { "type": "poster", "pos": [1.6, 0, -2.93], "color": "#c9a46a" }, { "type": "sofa", "pos": [-2.4, 0, -2.3] }
-      ],
-      "camera": { "pos": [0.2, 1.7, 5.2], "target": [0, 0.9, 0.2] },
-      "bubbles": [
-        { "who": "a", "text": "Ngantuk banget, padahal udah tidur.", "at": 0.3, "dur": 1.6 },
-        { "who": "b", "text": "Ngopi dulu, sini.", "at": 2.0, "dur": 1.4 }
-      ]
-    },
-    {
-      "duration": 3.2,
-      "set": "room",
-      "room": { "wall": "#dfe4e2", "trim": "#2f5a3a" },
-      "characters": [
-        { "id": "g", "pos": [-1.1, 0, 0.2], "rot": 25, "look": { "top": "#2e6a3c" }, "pose": "point", "label": "Guru", "labelColor": "green" }
-      ],
-      "props": [{ "type": "whiteboard", "pos": [0.6, 0, -2.93], "text": "KAFEIN", "sub": "menghalangi adenosin" }],
-      "camera": { "pos": [0, 1.7, 4.6], "target": [0, 1.3, -1] },
-      "bubbles": [{ "who": "g", "text": "Adenosin itu sinyal capek.", "at": 0.4, "dur": 2.4 }],
-      "caption": { "title": "Fakta singkat", "sub": "Kafein menempel di reseptor adenosin", "pos": "bottom" }
-    },
-    {
-      "duration": 3.4,
-      "set": "city",
-      "time": "day",
-      "fog": 0.3,
-      "characters": [
-        { "id": "a", "pos": [-1.6, 0, 3.2], "walkTo": [-1.4, 0, -1.5], "look": { "top": "#c4611f" }, "face": "smile", "label": "Dimas", "labelColor": "orange" }
-      ],
-      "props": [{ "type": "car", "pos": [1.6, 0, -6], "color": "#2f4f6e" }],
-      "camera": { "pos": [1.6, 1.6, 7.5], "target": [-1, 1, 0], "toPos": [1.2, 1.6, 6.5] },
-      "bubbles": [{ "who": "a", "text": "Oke, melek!", "at": 1.6, "dur": 1.6 }],
-      "caption": { "title": "20 menit kemudian", "at": 0, "dur": 1.5, "top": 20 }
-    },
-    {
-      "duration": 3,
-      "insert": {
-        "type": "chat", "title": "Sari", "subtitle": "online",
-        "messages": [
-          { "from": "Sari", "text": "Jangan lebih dari 4 cangkir sehari ya", "time": "09.12", "at": 0.3 },
-          { "me": true, "text": "Siap, Bu Guru 😅", "time": "09.13", "at": 1.4 }
-        ]
-      },
-      "fadeOut": 0.5
-    }
+    { "duration": 2.8, "loc": "kafe", "characters": [{ "id": "dimas", "pos": [0, 0, 0.2], "pose": "sleep", "face": "sleep" }], "props": [{ "type": "table", "pos": [0, 0, 0.95] }, { "type": "chair", "pos": [0, 0, 0.1], "color": "#6b4a2c" }, { "type": "cup", "pos": [0.32, 0, 1.0] }, { "type": "shelf", "pos": [0, 0, -2.75], "goods": "books" }, { "type": "plant", "pos": [-2.6, 0, -2.4] }, { "type": "bulb", "pos": [1.4, 0, -1], "light": false }], "camera": { "shot": "full", "angle": 22, "move": { "type": "push", "amount": 0.16 } }, "emotes": [{ "who": "dimas", "type": "zzz", "at": 0.2, "dur": 2.6 }], "transition": "fade" },
+    { "loc": "kafe", "characters": [{ "id": "dimas", "pos": [-0.75, 0, 0], "rot": 50, "face": "tired" }, { "id": "sari", "pos": [0.75, 0, 0], "rot": -50, "hold": "cup", "pose": "hold", "face": "smile" }], "camera": { "shot": "full", "angle": -8 }, "bubbles": [{ "who": "dimas", "text": "Tidur delapan jam, kok masih ngantuk?" }, { "who": "sari", "text": "Ngopi dulu. Tapi tahu cara kerjanya?" }] },
+    { "loc": "kelas", "characters": [{ "id": "sari", "pos": [-0.9, 0, -1.9], "rot": 15, "face": "smug", "actions": [{ "at": 0.4, "pose": "point", "point": [0.3, 1.7, -2.9] }] }], "camera": { "shot": "medium", "on": "sari", "angle": 14, "offset": [0.45, 0, 0], "dist": 3.4 }, "bubbles": [{ "who": "sari", "text": "Otakmu menumpuk adenosin, sinyal capek.", "side": "right" }] },
+    { "duration": 3.8, "insert": { "type": "note", "text": "adenosin = capek\nkafein = menyamar\njadi: melek!", "focus": { "at": 2.6, "x": 0.4, "y": 0.5, "zoom": 1.35 } } },
+    { "duration": 3.2, "set": "city", "characters": [{ "id": "dimas", "pos": [-1.8, 0, 4.4], "walkTo": [2.2, 0, 4.4], "face": "happy", "hold": "cup" }], "camera": { "shot": "wide", "on": "dimas", "follow": true, "angle": -6, "dist": 5.6 }, "caption": { "title": "Dua puluh menit kemudian", "dur": 2 }, "bubbles": [{ "who": "dimas", "text": "Oke, melek!", "at": 1.5 }] },
+    { "insert": { "type": "chat", "title": "Sari", "clock": "09.12", "messages": [{ "from": "Sari", "text": "Maksimal 4 cangkir sehari ya", "time": "09.12", "at": 0.3 }, { "me": true, "text": "Ini baru yang ketiga kok", "time": "09.13", "at": 2.2 }] }, "duration": 3.8, "fadeOut": 0.5 }
   ]
 }

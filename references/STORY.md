@@ -1,97 +1,142 @@
 # Format story JSON
 
-Satu file JSON = satu video. Semua satuan posisi dalam meter (karakter tingginya sekitar 1,85 m), sudut dalam derajat, waktu dalam detik relatif terhadap awal adegan.
-Contoh lengkap: [`examples/intro.json`](../examples/intro.json), [`examples/edukasi-kopi.json`](../examples/edukasi-kopi.json), dan [`examples/misteri-pendakian.json`](../examples/misteri-pendakian.json).
+Satu file JSON = satu video. Posisi `[x, y, z]` dalam meter (tokoh tinggi sekitar 1,75 m), sudut dalam derajat, waktu dalam detik sejak awal adegan. Kamera bawaan berada di sisi z positif dan melihat ke arah z negatif.
 
 ## Level atas
 
 | Kunci | Bawaan | Arti |
 |---|---|---|
-| `title` | | Judul internal |
-| `width`, `height` | `720`, `1280` | Resolusi render 3D (lalu diskalakan ke `output`) |
-| `fps` | `30` | Frame per detik |
-| `output` | `{ "width": 1080, "height": 1920, "name": <nama file> }` | Ukuran dan nama MP4 akhir |
-| `brand` | | `{ "name", "initials", "handle", "color", "color2", "show" }`. Badge kiri atas dan watermark kanan bawah. `"show": false` untuk menyembunyikan |
-| `music` | | Path file musik sendiri (diulang sepanjang video). Kosong = music-box bawaan |
-| `sound` | | `{ "music": "musicbox" \| "lofi" \| "none", "musicVolume": 0.8, "ambienceVolume": 1, "sfxVolume": 1, "beat": 0.5, "bpm": 78 }` |
-| `voice` | `{ "enabled": false }` | `{ "enabled": true, "name": "id-ID-ArdiNeural", "rate": "-5%" }` untuk narasi edge-tts |
-| `scenes` | | Daftar adegan, berurutan |
+| `title`, `output.name` | nama file | Judul dan nama MP4 |
+| `width`, `height`, `fps` | `720`, `1280`, `24` | Resolusi render. Hasil akhir selalu diskalakan ke `output.width` x `output.height` (1080 x 1920) |
+| `brand` | | `{ "name", "initials", "handle", "color", "color2", "logo": "logo.png", "show" }` |
+| `sound` | | `{ "music", "musicVolume": 0.7, "ambienceVolume": 1, "sfxVolume": 1, "voices": true, "voiceVolume": 1, "bpm" }` |
+| `music` | | Path lagu sendiri, menggantikan `sound.music` |
+| `voice` | mati | `{ "enabled": true, "name": "id-ID-ArdiNeural", "rate": "-4%", "subtitles": true }` |
+| `cast` | | Tokoh berulang: `{ "budi": { ...kunci tokoh } }`. Di adegan cukup `{ "id": "budi", "pos": [...] }` |
+| `locations` | | Tempat berulang: `{ "rumah": { "set": "room", ... } }`. Di adegan cukup `"loc": "rumah"` |
+| `scenes` | | Daftar adegan berurutan |
 
 ## Adegan
 
 | Kunci | Arti |
 |---|---|
-| `duration` | Panjang adegan (detik). Diperpanjang otomatis kalau narasi lebih panjang |
-| `set` | Dalam ruangan: `office`, `room` (kelas, kafe, kamar, toko: tinggal atur `room` dan props). Luar: `city`, `park`, `beach`, `village`, `road`, `forest`, `mountain`, `trail`, `savanna`, `summit`, `basecamp` |
-| `time` | `day`, `fog`, `dusk`, `night` |
-| `fog` | `0` sampai `1` (kepadatan kabut, luar ruangan) |
-| `ground` | `grass`, `park`, `dry`, `sand`, `dirt`, `ash`, `night`, `road`, atau warna hex |
-| `trees`, `deadTrees`, `treeColor`, `mountain`, `mountainColor`, `seed` | Atur kerapatan pohon, pohon mati, warna, gunung latar, dan acakan tata letak |
-| `room` | Untuk `office`/`room`: `{ "w": 8, "d": 6, "h": 3.1, "wall": "#e4dcc4", "trim": "#2f5a3a", "floor": "tile" \| "wood", "window": true, "lamps": true }` |
-| `signText`, `signSub` | Tulisan papan di `basecamp` |
-| `characters` | Daftar karakter (lihat bawah) |
-| `props` | Daftar properti (lihat bawah) |
-| `camera` | `{ "pos": [x,y,z], "target": [x,y,z], "toPos": [...], "toTarget": [...], "push": 0.06, "fov": 60, "shake": 0 }` |
-| `bubbles` | `[{ "who": "<id karakter>", "text": "...", "at": 0.5, "dur": 2.5, "side": "left" \| "right" }]` |
-| `caption` | `{ "title": "Sabtu, 7 November 2026", "sub": "...", "at": 0, "dur": <sisa>, "pos": "bottom", "top": 22 }` |
-| `insert` | Sisipan 2D yang menggantikan adegan 3D (lihat bawah) |
-| `transition` | `cut` (bawaan) atau `fade` (fade-in dari hitam) |
-| `fadeIn`, `fadeOut` | Detik fade dari/ke hitam |
-| `ambience` | Paksa `wind`, `room`, atau `night` |
-| `sfx` | `[{ "type": "pop" \| "step" \| "ping" \| "pen", "at": 1.2 }]` atau `[{ "file": "x.wav", "at": 1, "gain": 0.8 }]` |
-| `narration` | Teks narasi (hanya dipakai kalau `voice.enabled`) |
+| `duration` | Kosongkan untuk dihitung dari dialog. Isi untuk shot tanpa dialog |
+| `loc` atau `set` | `office`, `room`, `warung`, `village`, `ricefield`, `city`, `market`, `road`, `park`, `beach`, `forest`, `trail`, `mountain`, `summit`, `savanna`, `farm`, `basecamp` |
+| `time` | `morning`, `day`, `overcast`, `fog`, `dusk`, `night`, `rain` |
+| `fog` | 0 sampai 1 |
+| `wind` | 1 = normal, 2 = kencang |
+| `weather` | `rain`, `snow`. `thunder: true` untuk petir |
+| `lightsOff` | `warung` malam tanpa lampu |
+| `traffic`, `camp`, `mountain` | `false` untuk mematikan kendaraan lewat, tenda savana, atau gunung latar |
+| `room` | Untuk `office`/`room`: `{ "kind": "room" \| "kitchen" \| "classroom" \| "cafe" \| "bedroom", "w", "d", "h", "wall", "trim", "floor": "tile" \| "wood" \| "concrete", "style": "plaster" \| "boards", "fan", "beams", "flicker", "window", "furnish" }` |
+| `characters`, `props`, `camera`, `bubbles` | Lihat di bawah |
+| `narrations` | `[{ "text", "at", "dur", "pos": "bottom" }]` kotak narator tertulis |
+| `caption` | `{ "title", "sub", "at", "dur", "pos": "bottom" \| "middle" }` |
+| `clock` | `"09.26"` atau `{ "text", "at", "dur" }` jam di pojok kanan atas |
+| `emotes` | `[{ "who", "type", "at", "dur" }]`: `!` `!!` `?` `?!` `...` `sweat` `anger` `heart` `note` `star` `zzz` `idea` `smell` `steam` |
+| `highlights` | `[{ "type": "circle" \| "arrow", "on": "<id tokoh/prop>" atau "world": [x,y,z] atau "x","y" 0..1, "r", "angle", "at", "dur" }]` |
+| `stamp` | `{ "text": "DITUTUP", "x", "y", "angle", "size", "at" }` |
+| `insert` | Close-up layar penuh, menggantikan dunia 3D |
+| `split` | `[adeganA, adeganB]` layar terbagi kiri-kanan. `stack: true` untuk atas-bawah |
+| `transition`, `fadeIn`, `fadeOut` | `"fade"` atau durasi. Bawaannya cut |
+| `musicVolume`, `music: "none"` | Kecilkan atau matikan musik di adegan ini |
+| `ambience` | Ganti ambience: `wind` `breeze` `room` `rain` `sea` `city` `crowd` `fire` `sizzle` `birds` `crickets` `farm` `tv` `none`. Boleh daftar dan bobot: `["wind", "birds*.4"]` |
+| `sfx` | `[{ "type", "at", "gain", "repeat", "every" }]` atau `{ "file": "x.wav", "at" }`. Tipe: `pop` `step` `whoosh` `hit` `sting` `riser` `ding` `send` `key` `ring` `ringback` `buzz` `pen` `paper` `stamp` `door` `cup` `meow` `cluck` `bark` `heart` `thunder` `shutter` `clap` `laugh` `gasp` `tick` `zip` |
+| `narration`, `voice_file` | Teks untuk suara narator, atau file rekaman sendiri. Aktif kalau `voice.enabled` |
 
-Teks di balon, caption, dan sisipan mendukung `[[teks]]` untuk sensor balok hitam.
+Kalau adegan berisi `props`, perabot bawaan `office`, `room`, dan `warung` tidak dipasang, supaya kamu bebas menata. Pakai `[[teks]]` untuk sensor balok hitam.
 
-## Karakter
+## Tokoh
 
 | Kunci | Arti |
 |---|---|
-| `id` | Wajib, dipakai oleh `bubbles.who` |
-| `pos`, `rot` | Posisi `[x, 0, z]` dan arah hadap (0 = menghadap kamera bawaan, 180 = membelakangi) |
-| `look` | `{ "skin", "hair", "top", "bottom", "shoes" }` warna hex |
-| `sleeves` | Warna lengan kalau beda dari baju |
-| `vest` | `true` (oranye) atau warna hex: rompi dengan garis reflektif |
-| `hat` | `beanie`, `bucket`, `cap`, `helmet` + `hatColor` |
-| `bag` | `daypack` atau `carrier` (carrier besar pendaki) + `bagColor` |
-| `scarf` | Warna syal |
-| `headlamp`, `flashlight` | Senter kepala; di malam hari memancarkan sorot cahaya |
-| `face` | `neutral`, `smile`, `sad`, `tired`, `angry`, `shock` |
-| `pose` | `stand`, `walk`, `phone`, `point`, `wave`, `handshake`, `write`, `sit`, `crouch`, `lookdown`, `think`, `carry`, `lie` |
-| `walkTo`, `walkStart`, `walkEnd`, `speed` | Berjalan dari `pos` ke `walkTo` dalam rentang waktu itu (langkah kaki otomatis bersuara) |
-| `lookAt` | Kepala menoleh ke titik `[x,y,z]` |
-| `label`, `labelColor`, `labelAt` | Tag peran di atas kepala. Warna: `blue`, `green`, `red`, `orange`, `gray`, `purple`, `brown`, `teal`, `black` atau hex |
-| `phase` | Geser fase animasi supaya dua karakter tidak bergerak kembar |
+| `id`, `pos`, `rot` | `rot` 0 menghadap kamera bawaan, 90 ke kanan layar, 180 membelakangi, -90 ke kiri |
+| `label`, `labelColor`, `labelAt` | Tag di atas kepala. `blue` `green` `red` `orange` `gray` `purple` `brown` `teal` `black` `pink` `yellow` |
+| `look` | `{ "skin": "paper" \| "light" \| "tan" \| "brown" \| "dark" \| hex, "hair", "hairstyle", "top", "bottom", "shoes", "sleeves", "gloves", "stripes", "badge", "glasses", "stubble", "beard", "mustache", "old", "gray", "lips", "legs": "shorts" \| "skirt" \| "sarong" }` |
+| `look.hairstyle` | `short` `side` `fringe` `curly` `messy` `long` `bob` `ponytail` `bun` `bald` `hijab` (warna lewat `look.hijab`) |
+| `wear` | `jacket` `shirt` `uniform` `tshirt` `hoodie` `suit` `vest` `raincoat` `dress` `apron` |
+| `hat`, `hatColor` | `cap` `beanie` `bucket` `straw` `caping` `peci` `helmet` `hardhat` `hood` |
+| `bag`, `sling`, `scarf`, `vest` | `bag`: `daypack` atau `carrier`. `vest: true` memberi garis reflektif |
+| `headlamp`, `flashlight` | Senter kepala atau tangan. Malam hari benar-benar menerangi |
+| `scale`, `width`, `belly` | Anak kecil sekitar 0.7. `belly: true` perut buncit |
+| `face` | `neutral` `smile` `happy` `laugh` `sad` `cry` `angry` `shock` `scared` `tired` `suspicious` `smug` `confused` `sleep` `blank` |
+| `pose` | Diam: `stand` `relaxed` `hips` `crossed` `think` `phone` `lookphone` `hold` `carry` `write` `type` `sit` `sitfloor` `crouch` `kneel` `bend` `sad` `bow` `pray` `scared` `headhold` `facepalm` `nose` `sleep`. Gestur: `talk` `explain` `offer` `finger` `chest` `shrug` `point` `pointup` `wave` `give` `reach` `handshake` `cheer` `drink` `eat` `lookup` `lookdown` `climb` `flashlight` |
+| `hold` | `phone` `pen` `cup` `glass` `book` `paper` `bag` `bucket` `plate` `box` `stick` `broom` `umbrella` `mic` `camera` `magnifier` `flashlight` |
+| `moves` | `[{ "to": [x,0,z], "at": 0, "end": 2, "rot": 90 }]`. Kecepatan di atas 2,2 m/detik otomatis berlari. Singkatan: `walkTo` |
+| `actions` | `[{ "at": 1, "pose", "face", "hold", "rot", "lookAt", "point": "<id>" atau [x,y,z] }]` |
+| `lookAt` | `"<id>"`, `"camera"`, `[x,y,z]`, atau `false`. Kosong = otomatis menatap pembicara |
+| `on`, `seat` | Naik kendaraan ber-`id`: `"on": "motor1"`, `"seat": "driver" \| "pillion"` |
+| `voicePitch` | Nada celoteh dalam Hz (pria sekitar 120, wanita 230, anak 320) |
 
-Mulut otomatis bergerak saat karakter punya balon yang sedang tampil.
+## Balon
+
+`{ "who", "text", "kind": "thought" | "shout", "to": "<id>", "at", "dur", "side": "left" | "right", "tone": "green" }`
+
+`at` kosong berarti berurutan setelah balon sebelumnya. Untuk suara dari luar layar, kosongkan `who` lalu isi `x` dan `y` (0 sampai 1).
+
+## Kamera
+
+Cara mudah: `{ "shot", "on", "angle", "move" }`. Cara manual: `{ "pos", "target", "toPos", "toTarget", "fov" }`.
+
+| Kunci | Arti |
+|---|---|
+| `shot` | `extreme` `close` `medium` `full` `wide` `far` `ots` (dengan `over` dan `on`) `pov` |
+| `on` | Id tokoh atau daftar id. Kosong = semua tokoh |
+| `angle` | Putaran mengelilingi subjek: 0 depan, 90 dari kanan, 180 belakang |
+| `level` | `low` `high` `top`, atau `height` dalam meter |
+| `dist`, `zoom`, `lift`, `offset`, `side`, `fov` | Penyesuaian halus |
+| `follow` | Ikuti subjek yang bergerak |
+| `move` atau `moves` | `static` `push` `pull` `drift` `truck` `pan` `tilt` `crane` `orbit` `handheld` `punch` `whip` `shake`. Bentuk lengkap: `{ "type", "amount", "at", "dur", "dir": "left" \| "right" \| "up" \| "down" }` |
 
 ## Props
 
-`{ "type": "...", "pos": [x, 0, z], "rot": 90, ...opsi }`
+`{ "type", "pos", "rot", "id", "scale", ... }`. Benda bergerak: `"moveTo": [x,0,z], "start", "end", "ease": "in" | "out" | "inout"`.
 
-`desk`, `table`, `chair`, `sofa`, `bed`, `tv` (`screen`), `cup`, `plant`, `whiteboard` (`text`, `sub`), `cabinet`, `shelf`, `board` (`kind: "map"`), `clock`, `lamp`, `window`, `door`, `poster`, `motor` (`color`, `accent`), `tent`, `tree`, `deadtree`, `rock`, `bench`, `flag`, `sign` (`text`, `sub`, `color`), `shelter`, `house` (`color`, `roof`), `fence` (`n`), `bag`, `bodybag`, `stick`, `laptop`, `car` (`color`), `streetlamp`, `building` (`h`, `w`, `color`), `box` (`w`, `h`, `d`, `color`).
+- **Perabot:** `desk` `office` `table` (`round`, `w`, `d`) `tableset` `chair` `officechair` `stool` `bench` (`back`) `sofa` `bed` `cabinet` `shelf` (`goods: "books"`) `computer` `laptop` `deskphone`
+- **Di dinding:** `tv` (`text`, `ticker`) `clock` (`time`) `board` (`kind: "map"`) `whiteboard` (`text`, `sub`) `poster` `picture` `window` `door` (`open`, `opens: [[detik, 1]]`)
+- **Di langit-langit:** `lamp` (`flicker`) `bulb` `fan`
+- **Di atas meja** (sudah setinggi meja, ubah dengan `y`): `cup` `jar` `plate` (`n`, `steam`) `stove`
+- **Barang:** `box` `crate` `jerrycan` `bucket` `barrel` `tires` `gas` `bag` `carrier` `plant`
+- **Kendaraan:** `motor` (`accent`, `lights`, `engine`) `bicycle` `car` `truck` `cart` (`text`)
+- **Luar ruangan:** `tree` `pine` `palm` `banana` `deadtree` `bush` `tuft` `rock` `tent` (`lit`) `campfire` `flag` (`colors`) `sign` `banner` `gate` `barrier` `fence` `streetlamp` `pole` `shelter` `house` (`lit`) `building` `smoke` `drone`
+- **Hewan:** `cat` (`pose: "sleep"`) `chicken` `birds`
 
-Benda di dinding (`board`, `clock`, `poster`, `window`) diletakkan dengan z sedikit di depan dinding belakang. Untuk ruangan bawaan 8 x 6 m, dinding belakang ada di z = -3, jadi pakai z = -2.93.
+Dinding belakang ruangan bawaan ada di z = -3, warung di z = -3. Taruh benda dinding di z sekitar -2.95. Meja warung bawaan ada di `[0.4, 0.03, -0.7]`, penjual berdiri di z = -1.4, pembeli di z = 1.
 
-## Sisipan (`insert`)
+## Close-up (`insert`)
+
+Semua mendukung `push` (zoom pelan), `focus: { "at", "x", "y", "zoom" }` untuk menyorot bagian tertentu, dan `skin` / `sleeve` untuk tangan yang masuk frame.
 
 ```jsonc
-{ "type": "chat", "title": "Warga Ranupani", "subtitle": "186 anggota",
-  "messages": [ { "day": "Selasa, 3 Nov", "at": 0 },
-                { "from": "Pak Darto", "text": "Kabut tebal, ati-ati.", "time": "15.40", "at": 0.3 },
-                { "from": "Bu Sri", "photo": true, "text": "Ada motor ditinggal di pondok", "time": "07.12", "at": 1.2 } ] }
-
+{ "type": "chat", "title": "Warga RT 05", "subtitle": "42 anggota", "clock": "06.21",
+  "messages": [ { "day": "Hari ini", "at": 0 }, { "from": "Bu Tini", "text": "Siapa yang makan?", "photo": "empty", "time": "06.20", "at": 0.3 },
+                { "me": true, "text": "Saya cek!", "at": 3 } ] }                     // "me" diketik dulu di kolom pesan
+{ "type": "call", "title": "Ibu", "incoming": true, "answered": 2.2, "tap": 2.1 }     // tanpa incoming = menelepon keluar
+{ "type": "comments", "title": "...", "photo": "mountain", "comments": [ { "name": "rara", "text": "...", "mark": 2, "strike": 3 } ] }
+{ "type": "search", "query": "cara merawat kucing", "results": [ { "title": "...", "sub": "..." } ] }
 { "type": "calendar", "title": "NOVEMBER 2026", "startWeekday": 6, "days": 30,
-  "marks": [ { "day": 2, "note": "hilang kontak" }, { "day": 9, "mark": "x", "at": 0.4 }, { "day": 6, "mark": "circle", "at": 1.0 } ] }
-
-{ "type": "document", "title": "BUKU SEWA MOTOR", "subtitle": "Okt-Nov 2026",
-  "columns": ["Tgl", "Nama", "Tujuan", "Motor"], "rows": [["31-10", "[[Rizal]]", "Ranu Regulo", "N 3826 TJ"]],
-  "rowTimes": [0], "highlight": 0 }
-
-{ "type": "map", "drawTime": 2.5, "path": "M360 1180 C 330 1000, 420 900, 380 760 S 300 560, 370 420",
-  "pins": [ { "x": 380, "y": 760, "label": "Kalimati" }, { "x": 370, "y": 420, "label": "Puncak" } ] }
-
-{ "type": "title", "title": "BAGIAN 2", "subtitle": "Pencarian", "bg": "#101418" }
+  "marks": [ { "day": 2, "note": "hilang" }, { "day": 9, "mark": "x", "at": 0.6 }, { "day": 12, "mark": "circle", "at": 1.6 } ] }
+{ "type": "document", "title": "BUKU SEWA", "columns": ["Tgl", "Nama", "Barang"], "widths": [1, 2, 2],
+  "rows": [["31-10", "[[Rizal]]", "Motor"]], "rowTimes": [0.4], "highlight": 0 }
+{ "type": "note", "text": "Jangan lupa\nbeli beras" }
+{ "type": "news", "title": "BERITA PAGI", "subtitle": "...", "ticker": "...", "photo": "city" }
+{ "type": "photo", "photo": "cat", "caption": "Oyen, 2024" }                           // atau "src": "foto.jpg"
+{ "type": "title", "title": "Bagian 2", "subtitle": "Malam itu" }
+{ "type": "map", "terrain": "mountain", "mode": "day", "zoom": 1,
+  "places": [ { "id": "a", "name": "Desa", "sub": "2.100 mdpl", "x": 0.45, "y": 0.8 }, { "id": "b", "name": "Puncak", "x": 0.5, "y": 0.16 } ],
+  "route": ["a", "b"], "lakes": [ { "x": 0.63, "y": 0.52, "r": 0.035 } ] }
 ```
 
-`startWeekday` kalender: 0 = Senin sampai 6 = Minggu (hari pertama bulan jatuh di kolom itu). Koordinat peta dalam kanvas 720 x 1280.
+`startWeekday`: 0 = Senin sampai 6 = Minggu. Gambar bawaan untuk `photo`: `mountain` `motor` `food` `empty` `house` `city` `cat` `paw`, atau path file gambar. Medan peta: `mountain` `hills` `island` `village` `city`; koordinat 0 sampai 1, y kecil berarti jauh (utara). Beberapa rute: `routes: [{ "via": [...], "color", "at", "dur" }]`. `fly: false` untuk kamera peta yang diam.
+
+## Perintah
+
+| Opsi | Fungsi |
+|---|---|
+| `--check` | Periksa naskah dan tampilkan daftar adegan tanpa merender |
+| `--sheet` (`--at 0.3,0.8`) | Satu gambar berisi semua adegan |
+| `--preview` | 432 x 768, 12 fps, lengkap dengan suara |
+| `--only 3,7-9` | Adegan tertentu saja (mulai dari 0) |
+| `--jobs n` | Jumlah adegan yang dirender bersamaan |
+| `--force` | Render ulang walau tidak berubah |
+| `--out dir`, `--no-audio` | Folder hasil, tanpa suara |

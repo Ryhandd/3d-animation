@@ -4,23 +4,23 @@
 
 # 3d-animation
 
-**Claude skill untuk membuat video animasi toon 3D yang terasa seperti ilustrasi 2D, dari cerita apa pun**
+**Claude skill untuk membuat video animasi cerita: boneka kertas ber-outline tinta yang hidup di dunia 3D**
 
-Tulis idenya, panggil `/3d-animation`, lalu Claude menyusun adegan, karakter, dialog, kamera, musik, dan efek suara sampai jadi MP4 vertikal siap upload. Durasinya bebas, dari 5 detik sampai puluhan menit.
+Tulis idenya, panggil `/3d-animation`, lalu Claude menulis naskah, menyutradarai kamera, menggerakkan tokoh, dan mengisi suaranya sampai jadi MP4 vertikal siap upload. Ceritanya bebas, durasinya bebas.
 
 ![Skill](https://img.shields.io/badge/Claude-skill-d97757?style=for-the-badge&labelColor=0b0f14)
-![Output](https://img.shields.io/badge/MP4-1080%C3%971920%20%C2%B7%2030fps-67e8f9?style=for-the-badge&labelColor=0b0f14)
-![Engine](https://img.shields.io/badge/three.js-toon%20shading-c6ff4a?style=for-the-badge&labelColor=0b0f14)
+![Output](https://img.shields.io/badge/MP4-1080%C3%971920-67e8f9?style=for-the-badge&labelColor=0b0f14)
+![Engine](https://img.shields.io/badge/three.js-ink%20renderer-c6ff4a?style=for-the-badge&labelColor=0b0f14)
 ![GPU](https://img.shields.io/badge/GPU-tidak%20perlu-a9b5c1?style=for-the-badge&labelColor=0b0f14)
-![Platform](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-supported-3ddc84?style=for-the-badge&labelColor=0b0f14)
+![License](https://img.shields.io/badge/License-MIT-3ddc84?style=for-the-badge&labelColor=0b0f14)
 
 [**Cara pasang**](#-install) · [Format story](references/STORY.md) · [Contoh](examples) · [Laporkan masalah](https://github.com/Ryhandd/3d-animation/issues)
 
 <br>
 
-<img src="docs/preview.gif" width="320" alt="Preview animasi 3d-animation: kantor, dokumen naskah, hutan berkabut, dan jalur malam">
+<img src="docs/preview.gif" width="320" alt="Cuplikan Misteri Gorengan Bu Tini: warung, dialog, peta desa, malam hari, dan kucing pelakunya">
 
-<sub>Video perkenalan 10 detik yang dirender langsung oleh skill ini. Versi MP4 dengan suara: <a href="docs/preview.mp4">docs/preview.mp4</a></sub>
+<sub>Cuplikan <b>Misteri Gorengan Bu Tini</b>, dibuat sepenuhnya oleh skill ini. Versi lengkap dengan suara: <a href="docs/preview.mp4">docs/preview.mp4</a></sub>
 
 </div>
 
@@ -30,32 +30,32 @@ Tulis idenya, panggil `/3d-animation`, lalu Claude menyusun adegan, karakter, di
 
 | | Fitur | Penjelasan |
 |---|---|---|
-| 🎨 | **Toon 3D, rasa 2D** | Ruangan dan lanskap dirender 3D dengan *cel shading* tiga tingkat dan outline tinta, jadi hasilnya terlihat seperti ilustrasi datar tapi kameranya bisa bergerak bebas dengan perspektif yang konsisten. |
-| 🧍 | **Karakter siap pakai** | Kepala bulat pucat, badan kurus, ekspresi (`neutral`, `smile`, `sad`, `tired`, `angry`, `shock`), 13 pose, jalan otomatis, mulut bergerak saat bicara, topi, rompi, tas, dan senter. |
-| 🏷️ | **Tag dan balon dialog** | Tag nama/peran berwarna menempel di atas kepala, balon krem ber-outline muncul dengan animasi pop, dan semuanya otomatis dijaga supaya tidak keluar layar. |
-| 🗺️ | **Sisipan 2D** | Close-up chat HP, kalender yang dicoret, dokumen/tabel yang ditulis baris demi baris, peta jalur yang tergambar, dan kartu judul. |
-| 🏙️ | **13 lokasi** | `office`, `room`, `city`, `park`, `beach`, `village`, `road`, `forest`, `mountain`, `trail`, `savanna`, `summit`, `basecamp`, dengan waktu `day`, `fog`, `dusk`, dan `night`. |
-| 🪑 | **36 jenis props** | Meja, kursi, sofa, kasur, TV, papan tulis, lemari, motor, mobil, gedung, lampu jalan, tenda, pohon, batu, papan nama, dan lain-lain. |
-| 🎵 | **Sound design otomatis** | Musik music-box (melodi domain publik) atau lofi yang dibuat prosedural, atau lagu milikmu sendiri. Ambience per lokasi, plus SFX pop, langkah kaki, notifikasi, dan coretan pena. |
-| 🎙️ | **Narasi opsional** | Suara narator bahasa Indonesia lewat edge-tts. Durasi adegan menyesuaikan panjang narasi, dan musik otomatis turun saat narator bicara. |
-| ⏱️ | **Durasi bebas, bisa dilanjut** | Tiap adegan dirender ke segmen sendiri. Kalau render berhenti di tengah, jalankan ulang dan segmen yang sudah jadi akan dilewati. |
-| 🔒 | **Sensor bawaan** | Tulis `[[teks]]` dan teks itu tampil sebagai balok hitam. |
-
-Tidak ada intro atau outro paksa. Video langsung masuk ke cerita, dan badge serta watermark memakai nama channel kamu sendiri.
+| ✍️ | **Boneka 2D di dunia 3D** | Tokoh digambar sebagai boneka kertas ber-outline, tapi punya kerangka 3D, jadi bisa menoleh penuh, meraih, dan berjalan. Dunianya 3D sungguhan dengan garis tinta, cat kusam, retakan, bayangan, dan kabut. |
+| 🎭 | **Akting otomatis** | Bernapas, berkedip, bergeser tumpuan, menatap lawan bicara, mengangguk, dan memakai gestur saat bicara. Kaki menapak sesuai jarak, tidak meluncur. |
+| 🧍 | **Tokoh yang beragam** | Lebih dari 40 pose, 15 ekspresi, 10 jenis pakaian, 9 penutup kepala, 11 gaya rambut termasuk hijab, 17 benda yang bisa dipegang, dari anak kecil sampai kakek. |
+| 🌿 | **Lingkungan yang hidup** | Awan, asap gunung, pohon dan bendera tertiup angin, burung, ayam mematuk, kucing mengibas ekor, kendaraan lewat, uap kopi, kunang-kunang, hujan, dan debu di cahaya. |
+| 🎥 | **Kamera ala sutradara** | 8 ukuran shot termasuk over-the-shoulder dan POV, 12 gerakan termasuk *push*, *punch-in*, *orbit*, dan *handheld*, plus layar terbagi untuk telepon. Benda yang menghalangi tokoh disembunyikan otomatis. |
+| 💬 | **Dialog diketik** | Balon bicara, batin, dan teriakan muncul huruf demi huruf, dengan tag nama, emosi komik, caption, dan kotak narator. |
+| 🗺️ | **Peta 3D terbang** | Kamera mengikuti rute yang tergambar di atas gunung, pulau, desa, atau kota, dengan pin yang jatuh di tempatnya. |
+| 📱 | **Close-up bercerita** | Chat, telepon, komentar, pencarian, kalender, buku catatan, surat, berita TV, foto, dan kartu judul, lengkap dengan tangan yang mengetik dan menulis. |
+| 🔊 | **Suara lengkap** | 6 gaya musik, 13 lapisan ambience, dan lebih dari 30 efek yang dibuat prosedural dan jatuh tepat di aksinya: langkah kaki sesuai lantai, motor lewat, dering, pena, dan hentakan kamera. |
+| ⏱️ | **Durasi bebas** | Adegan dirender paralel ke segmen sendiri. Yang tidak berubah dipakai ulang, jadi revisi cepat dan render bisa dilanjutkan. |
 
 ## 🖼️ Galeri
 
 <div align="center">
 
-| Ngobrol santai | Edukasi | Kota | Senja |
+| Dialog | Over-the-shoulder | Teriak | Batin |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/screens/ngobrol.jpg" width="180" alt="Dua karakter ngobrol di kafe"> | <img src="docs/screens/edukasi.jpg" width="180" alt="Guru menjelaskan di papan tulis"> | <img src="docs/screens/kota.jpg" width="180" alt="Karakter berjalan di kota"> | <img src="docs/screens/senja.jpg" width="180" alt="Dua pendaki berjalan saat senja"> |
+| <img src="docs/screens/dialog.jpg" width="180" alt="Tiga tokoh berbicara di warung"> | <img src="docs/screens/ots.jpg" width="180" alt="Kamera dari balik bahu"> | <img src="docs/screens/shout.jpg" width="180" alt="Balon teriakan"> | <img src="docs/screens/thought.jpg" width="180" alt="Balon pikiran"> |
 
-| Sisipan chat | Kantor | Sisipan kalender | Malam |
+| Senja | Malam | Peta gunung | Pasar malam |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/screens/chat.jpg" width="180" alt="Sisipan chat grup di HP"> | <img src="docs/screens/kantor.jpg" width="180" alt="Adegan kantor dengan tag peran"> | <img src="docs/screens/kalender.jpg" width="180" alt="Kalender dengan hari dicoret"> | <img src="docs/screens/malam.jpg" width="180" alt="Adegan malam dengan senter"> |
+| <img src="docs/screens/dusk.jpg" width="180" alt="Naik motor di sawah saat senja"> | <img src="docs/screens/night.jpg" width="180" alt="Pengintaian dengan senter"> | <img src="docs/screens/map.jpg" width="180" alt="Peta gunung dengan rute"> | <img src="docs/screens/market.jpg" width="180" alt="Pasar malam"> |
 
-<sub>Diambil dari <a href="examples/edukasi-kopi.json">edukasi-kopi.json</a> dan <a href="examples/misteri-pendakian.json">misteri-pendakian.json</a>.</sub>
+| Layar terbagi | Hujan | Chat | Kalender |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screens/split.jpg" width="180" alt="Dua tokoh bertelepon"> | <img src="docs/screens/rain.jpg" width="180" alt="Tokoh berjas hujan"> | <img src="docs/screens/chat.jpg" width="180" alt="Chat grup di ponsel"> | <img src="docs/screens/calendar.jpg" width="180" alt="Tangan mencoret kalender"> |
 
 </div>
 
@@ -69,7 +69,7 @@ Tidak ada intro atau outro paksa. Video langsung masuk ke cerita, dan badge sert
 | Python | 3.9+ dengan `numpy` | `pip install numpy` |
 | ffmpeg | terbaru | Windows: `winget install ffmpeg` · macOS: `brew install ffmpeg` · Linux: `apt install ffmpeg` |
 | Chromium untuk Playwright | terbaru | `npx playwright install chromium` (sekali, setelah `npm install`) |
-| edge-tts | opsional, untuk narasi | `pip install edge-tts` |
+| edge-tts | opsional, untuk narasi suara | `pip install edge-tts` |
 
 ### 2. Pasang skill-nya
 
@@ -98,109 +98,93 @@ Untuk aplikasi Claude (claude.ai / desktop), zip folder ini lalu unggah di **Set
 ### 3. Pakai
 
 ```text
-/3d-animation bikin video 1 menit tentang kenapa langit berwarna biru, gaya santai, musik lofi
+/3d-animation bikin video 1 menit tentang anak yang takut naik sepeda, nadanya hangat dan lucu
 ```
 
-Claude akan menulis `story.json`, merender preview, mengecek frame-nya, lalu merender versi final dan memberikan file MP4-nya.
+Claude menulis `story.json`, memeriksa lembar adegan, memperbaiki yang kurang pas, lalu merender MP4-nya.
+
+Mencoba tanpa Claude:
+
+```bash
+node engine/render.mjs examples/gorengan-hilang.json --preview
+```
+
+## 🎬 Contoh story
+
+```json
+{
+  "brand": { "name": "Channel Kamu", "handle": "@channelkamu" },
+  "sound": { "music": "lofi" },
+  "cast": {
+    "ibu":  { "label": "Ibu", "labelColor": "orange", "wear": "dress", "look": { "top": "#a8553a", "hairstyle": "hijab" } },
+    "kiki": { "label": "Kiki", "labelColor": "teal", "scale": 0.7, "wear": "hoodie", "look": { "top": "#c9a13a", "legs": "shorts" } }
+  },
+  "locations": { "dapur": { "set": "room", "room": { "kind": "kitchen" } } },
+  "scenes": [
+    { "loc": "dapur",
+      "characters": [{ "id": "ibu", "pos": [0.6, 0, -0.6], "rot": -50 }, { "id": "kiki", "pos": [-0.6, 0, -0.3], "rot": 60 }],
+      "camera": { "shot": "full", "angle": 15 },
+      "bubbles": [{ "who": "kiki", "text": "Bu, sepedanya jahat." }, { "who": "ibu", "text": "Sepedanya, atau remnya?" }] },
+    { "loc": "dapur",
+      "characters": [{ "id": "kiki", "pos": [-0.6, 0, -0.3], "face": "shock" }],
+      "camera": { "shot": "close", "moves": [{ "type": "punch", "at": 0.4 }] }, "duration": 1.8 }
+  ]
+}
+```
+
+Durasi, giliran bicara, tatapan, dan gestur diisi engine. Semua kunci ada di [references/STORY.md](references/STORY.md).
+
+| Contoh | Durasi | Nada |
+|---|---|---|
+| [`gorengan-hilang.json`](examples/gorengan-hilang.json) | 49 detik | Misteri lucu di warung, musik `eerie` |
+| [`edukasi-kopi.json`](examples/edukasi-kopi.json) | 24 detik | Edukasi santai, musik `lofi` |
 
 ## ⚙️ Cara kerja
 
 ```mermaid
 flowchart LR
-    A[Ide / naskah] --> B[Claude menulis<br/>story.json]
-    B --> C[render.mjs]
-    C --> D[Chromium headless<br/>three.js toon renderer]
-    D --> E[Frame JPEG<br/>per adegan]
-    E --> F[ffmpeg<br/>segmen MP4]
-    B --> G[audio.py<br/>musik + ambience + SFX + narasi]
-    F --> H[Gabung + skala 1080x1920]
+    A[Ide] --> B[Claude menulis<br/>story.json]
+    B --> C[normalize.mjs<br/>durasi, tokoh, lokasi]
+    C --> D[Chromium headless<br/>dunia 3D + boneka 2D]
+    D --> E[Garis tinta, kabut,<br/>warna, grain]
+    E --> F[Segmen per adegan]
+    C --> G[audio.py<br/>musik, ambience, efek]
+    F --> H[MP4 1080x1920]
     G --> H
-    H --> I[video.mp4]
 ```
 
-| Bagian | File | Tugas |
-|---|---|---|
-| **Renderer** | `engine/scene.js` | Membangun lokasi, props, dan karakter dengan material toon + outline *inverted hull*, menganimasikan pose dan kamera, menggambar tag, balon, caption, dan sisipan 2D. |
-| **Orkestrator** | `engine/render.mjs` | Menjalankan Chromium, merender frame demi frame, menyimpan segmen per adegan, menggabungkan video, dan mencampur audio. |
-| **Audio** | `engine/audio.py` | Membuat musik prosedural, ambience, SFX yang disinkronkan ke timeline, dan *ducking* narasi. Hanya butuh numpy dan ffmpeg. |
-| **Gaya** | `engine/overlay.css` | Tampilan badge, tag, balon, caption, chat, kalender, dokumen, dan peta. |
+| File | Tugas |
+|---|---|
+| `engine/puppet.js` | Kerangka, pose, akting, dan gambar tokoh |
+| `engine/world.js` | Bahan cat, langit, garis tinta, dan warna akhir |
+| `engine/sets.js`, `engine/props.js` | Lokasi dan benda beserta gerakannya |
+| `engine/scene.js` | Sutradara: kamera, tatapan, layar terbagi |
+| `engine/overlay.js`, `engine/inserts.js`, `engine/map3d.js` | Balon dan caption, close-up, peta terbang |
+| `engine/audio.py` | Semua suara, dibuat dari nol dengan numpy |
+| `engine/render.mjs` | Render paralel, segmen, dan penggabungan |
 
 ## 🕹️ Perintah
 
-```bash
-node engine/render.mjs story.json --preview      # 360x640, 15 fps, cepat untuk dicek
-node engine/render.mjs story.json                # final 1080x1920, 30 fps
-node engine/render.mjs story.json --only 4,5 --force   # render ulang adegan tertentu
-node engine/render.mjs story.json --out hasil/   # folder output lain
-node engine/render.mjs story.json --no-audio     # video tanpa suara
-```
-
-| Opsi | Fungsi |
+| Perintah | Fungsi |
 |---|---|
-| `--preview` | Resolusi dan fps rendah, encoder cepat. Segmen disimpan terpisah dari versi final. |
-| `--only 1,2,3` | Render adegan tertentu saja (indeks mulai dari 0). |
-| `--force` | Timpa segmen yang sudah ada. |
-| `--out dir` | Folder output (bawaan: `out/` di samping story). |
-| `--no-audio` | Lewati langkah audio. |
-
-## 🔧 Contoh story
-
-```json
-{
-  "brand": { "name": "Channel Kamu", "handle": "@channelkamu", "color": "#1f6b6b" },
-  "sound": { "music": "lofi" },
-  "scenes": [
-    {
-      "duration": 4,
-      "set": "room",
-      "characters": [
-        { "id": "a", "pos": [-0.8, 0, 0.3], "rot": 30, "look": { "top": "#c4611f" }, "label": "Dimas", "labelColor": "orange" },
-        { "id": "b", "pos": [0.9, 0, 0], "rot": -30, "label": "Sari", "labelColor": "blue", "face": "smile" }
-      ],
-      "props": [{ "type": "table", "pos": [0, 0, 0.9] }],
-      "camera": { "pos": [0.2, 1.7, 5.2], "target": [0, 1, 0] },
-      "bubbles": [{ "who": "a", "text": "Udah makan belum?", "at": 0.4, "dur": 1.8 }],
-      "caption": { "title": "Senin pagi", "sub": "Sebelum kelas dimulai" }
-    }
-  ]
-}
-```
-
-Semua kunci dijelaskan di [references/STORY.md](references/STORY.md).
-
-| Contoh | Durasi | Nada |
-|---|---|---|
-| [`intro.json`](examples/intro.json) | 10 detik | Perkenalan skill (video preview di atas) |
-| [`edukasi-kopi.json`](examples/edukasi-kopi.json) | 13 detik | Santai / edukasi, musik lofi |
-| [`misteri-pendakian.json`](examples/misteri-pendakian.json) | 30 detik | Misteri fiktif, music-box, peta + chat + kalender |
+| `node engine/render.mjs story.json --check` | Periksa naskah dan lihat daftar adegan |
+| `... --sheet --at 0.3,0.8` | Semua adegan dalam satu gambar, hanya beberapa detik |
+| `... --preview` | Video cepat 432x768 lengkap dengan suara |
+| `...` | Video final 1080x1920 |
+| `... --only 3,7-9` | Adegan tertentu saja |
+| `... --out dir` `--jobs n` `--force` `--no-audio` | Folder hasil, jumlah pekerja, render ulang, tanpa suara |
 
 ## ⚠️ Good to know
 
 > [!IMPORTANT]
-> Waktu render final kira-kira **3 sampai 4 kali durasi video** (diukur di CPU 4 core; WebGL berjalan lewat software, jadi tidak perlu GPU). Video 8 menit kira-kira butuh 25 sampai 35 menit. Selalu cek dengan `--preview` dulu.
+> Di CPU 4 core, render final berjalan sekitar **8 frame per detik**, atau kira-kira **3 kali durasi video**. Video 8 menit butuh sekitar 25 menit. Pakai `--sheet` dulu supaya final cukup sekali.
 
 > [!WARNING]
-> Kalau kamu memakai lagu sendiri lewat `"music"`, pastikan kamu punya hak memakainya. Musik bawaan dibuat secara prosedural, dan melodi *Daisy Bell* (1892) sudah menjadi domain publik.
+> Kalau memakai lagu sendiri lewat `"music"`, pastikan kamu punya hak memakainya. Musik bawaan dibuat prosedural, dan melodi *Daisy Bell* (Harry Dacre, 1892) sudah menjadi domain publik.
 
 - Untuk cerita tentang orang atau peristiwa nyata, berikan sumbernya ke Claude. Skill ini diarahkan untuk tidak mengarang fakta.
-- Font bisa sedikit berbeda antar sistem operasi. Pasang **Inter** dan **Cormorant Garamond** untuk tampilan paling rapi.
-- Folder `out/` berisi segmen per adegan. Hapus folder itu kalau ingin merender ulang semuanya dari awal.
-
-## 📁 Struktur
-
-```text
-3d-animation/
-├── SKILL.md              # instruksi skill untuk Claude
-├── engine/
-│   ├── render.mjs        # orkestrator render
-│   ├── scene.js          # renderer three.js toon
-│   ├── overlay.css       # gaya tag, balon, caption, sisipan
-│   ├── index.html
-│   └── audio.py          # musik, ambience, SFX, narasi
-├── references/STORY.md   # dokumentasi format story
-├── examples/             # contoh story siap render
-└── docs/                 # logo, preview, galeri
-```
+- Font sudah dibundel lewat npm, jadi hasilnya sama di semua sistem operasi.
+- Story dari versi 1 masih bisa dibaca, tapi tampilannya mengikuti gaya baru.
 
 ## 📄 Lisensi
 

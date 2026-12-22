@@ -1,125 +1,34 @@
 #!/usr/bin/env node
-// Render a story JSON into a vertical MP4.
-//   node engine/render.mjs story.json [--out out/] [--preview] [--only 3,4] [--force] [--no-audio]
-// Scenes are rendered to out/segments/NNN.mp4 one by one, so a long video can be
-// stopped and resumed: finished segments are skipped unless --force is given.
-import { createRequire } from 'module';
-import { spawn, spawnSync } from 'child_process';
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+// story.json -> vertical MP4. Scenes render in parallel, each into its own segment, so a stopped render resumes where it was.
+//   node engine/render.mjs story.json [--out dir] [--preview] [--only 1,2] [--force] [--jobs n] [--sheet] [--check] [--no-audio]
+import { createRequire } from 'module'; import { spawn, spawnSync } from 'child_process'; import fs from 'fs'; import os from 'os'; import path from 'path'; import crypto from 'crypto'; import { fileURLToPath, pathToFileURL } from 'url'; import { normalize } from './normalize.mjs';
+const require = createRequire(import.meta.url), HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '..'); const args = process.argv.slice(2), VAL = ['--out', '--only', '--jobs', '--at']; const flag = n => args.includes('--' + n), opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; }; const die = m => { console.error(m); process.exit(1); };
+const file = args.find((a, i) => !a.startsWith('--') && !VAL.includes(args[i - 1])); if (!file) die('usage: node engine/render.mjs story.json [--out dir] [--preview] [--only 1,2] [--force] [--jobs n] [--sheet] [--check] [--no-audio]');
+let raw; try { raw = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { die(`cannot read ${file}: ${e.message}`); } const base = path.dirname(path.resolve(file)); const rel = p => (p && !path.isAbsolute(p) ? path.join(base, p) : p);
+const out = path.resolve(opt('out', path.join(base, 'out'))); fs.mkdirSync(out, { recursive: true }); const preview = flag('preview'), sheet = flag('sheet'); const run = (c, a, o = {}) => spawnSync(c, a, { encoding: 'utf8', maxBuffer: 1 << 28, ...o }); for (const b of ['ffmpeg', 'ffprobe']) if (run(b, ['-version']).error) die(`${b} not found. Install ffmpeg first (see README).`); const dur = f => parseFloat(run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).stdout) || 0;
 
-const require = createRequire(import.meta.url);
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(HERE, '..');
+// voice-over first: narration decides how long a scene must be
+if (raw.voice?.enabled) { const d = path.join(out, 'vo'); fs.mkdirSync(d, { recursive: true }); raw.scenes.forEach((s, i) => { if (s.voice_file) { s._vo = rel(s.voice_file); } else if (s.narration) { const key = crypto.createHash('md5').update(s.narration + JSON.stringify(raw.voice)).digest('hex').slice(0, 10), f = path.join(d, key + '.mp3'); if (!fs.existsSync(f)) { const r = run('edge-tts', ['--voice', raw.voice.name || 'id-ID-ArdiNeural', `--rate=${raw.voice.rate || '-4%'}`, `--pitch=${raw.voice.pitch || '-2Hz'}`, '--text', s.narration, '--write-media', f]); if (r.status !== 0) { console.error(`voice-over failed for scene ${i}: install with "pip install edge-tts" (needs internet)`); return; } } s._vo = f; } }); }
+let story; try { story = normalize(raw); } catch (e) { die(e.message); } story.scenes.forEach(s => { if (!s._vo) return; const d = dur(s._vo); s.duration = Math.max(s.duration, +(d + 0.7).toFixed(2)); for (const q of [s, ...(s.split || [])]) q.duration = s.duration; if (story.voice.subtitles !== false && s.narration) { const w = s.narration.split(/\s+/), n = Math.max(1, Math.ceil(w.length / 6)), L = s.narration.length; let at = 0.25; s._subs = []; for (let i = 0; i < n; i++) { const text = w.slice(Math.floor(i * w.length / n), Math.floor((i + 1) * w.length / n)).join(' '), q = d * (text.length + 1) / (L + 1); s._subs.push({ at, dur: q, text }); at += q; } } });
+const W = preview ? 432 : story.width || 720, H = preview ? 768 : story.height || 1280, fps = preview ? 12 : story.fps, FW = story.output?.width || 1080, FH = story.output?.height || 1920, name = story.output?.name || path.basename(file, '.json'); story.width = W; story.height = H; const asData = p => { const f = rel(p); return /^(data:|https?:)/.test(p) || !fs.existsSync(f) ? p : `data:image/${path.extname(f).slice(1).replace('jpg', 'jpeg').replace('svg', 'svg+xml')};base64,${fs.readFileSync(f).toString('base64')}`; }; if (story.brand?.logo) story.brand.logo = asData(story.brand.logo); for (const s of story.scenes) for (const k of ['src', 'photo']) if (s.insert?.[k] && /\.(png|jpe?g|webp|svg)$/i.test(s.insert[k])) s.insert[k] = asData(s.insert[k]);
+const total = story.scenes.reduce((a, s) => a + s.duration, 0); let acc = 0; for (const s of story.scenes) { s._start = acc; acc += s.duration; } console.log(`${story.title || name}: ${story.scenes.length} scenes, ${total.toFixed(1)} s, ${W}x${H} @ ${fps} fps${preview ? ' (preview)' : ''}`); if (flag('check')) { story.scenes.forEach((s, i) => console.log(`${String(i).padStart(3)}  ${s._start.toFixed(1).padStart(6)}s  ${s.duration.toFixed(1)}s  ${s.insert ? 'insert:' + s.insert.type : s.split ? 'split' : s.set + ' ' + (s.time || '')}  ${(s.bubbles || []).map(b => `${b.who}: ${b.text}`).join(' | ')}`)); process.exit(0); }
+fs.writeFileSync(path.join(out, 'timeline.json'), JSON.stringify({ ...story, _base: base, brand: undefined }));
 
-const args = process.argv.slice(2);
-const flag = (n) => args.includes('--' + n);
-const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
-const storyPath = args.find((a, i) => !a.startsWith('--') && !(i > 0 && ['--out', '--only'].includes(args[i - 1])));
-if (!storyPath) { console.error('usage: node engine/render.mjs story.json [--out dir] [--preview] [--only 1,2] [--force] [--no-audio]'); process.exit(1); }
+let chromium; try { ({ chromium } = require('playwright')); } catch { die('playwright not found. Run: npm install && npx playwright install chromium'); }
+const three = path.resolve(path.dirname(require.resolve('three', { paths: [ROOT] })), '..', 'build'), mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2' }; const largs = ['--use-gl=angle', '--use-angle=' + (process.env.ANIM_GL || 'swiftshader'), '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox']; const launch = async () => { const alt = [process.env.CHROMIUM_PATH, '/opt/pw-browsers/chromium'].filter(p => p && fs.existsSync(p)); try { return await chromium.launch({ args: largs }); } catch (e) { for (const p of alt) try { return await chromium.launch({ args: largs, executablePath: p }); } catch {} die('Chromium did not start. Run: npx playwright install chromium\n' + e.message.split('\n')[0]); } };
+async function openPage(br) { const page = await br.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 }); page.errs = []; page.on('pageerror', e => { page.errs.push(e.message); console.error('page error:', e.message, (e.stack || '').split('\n')[1] || ''); }); page.on('console', m => { if (['warning', 'error'].includes(m.type()) && !/GPU stall|GL Driver|swiftshader|WebGL/i.test(m.text())) console.error('page:', m.text()); }); await page.route('http://anim.local/**', r => { const p = new URL(r.request().url()).pathname; const f = p.startsWith('/three.') ? path.join(three, p.slice(1)) : p.startsWith('/f/') ? (() => { const [, , pk, fl] = p.split('/'); return path.join(ROOT, 'node_modules/@fontsource', pk, 'files', fl); })() : path.join(HERE, path.basename(p)); if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' }); r.fulfill({ status: 200, contentType: mime[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) }); }); await page.goto('http://anim.local/index.html'); await page.waitForFunction(() => window.__ready, null, { timeout: 60000 }); await page.evaluate(s => window.setup(s), story); return page; }
+const only = opt('only') ? new Set(opt('only').split(',').flatMap(x => { const [a, b] = x.split('-').map(Number); return b == null ? [a] : Array.from({ length: b - a + 1 }, (_, i) => a + i); })) : null;
 
-const story = JSON.parse(fs.readFileSync(storyPath, 'utf8'));
-const outDir = path.resolve(opt('out', path.join(path.dirname(storyPath), 'out')));
-const segDir = path.join(outDir, flag('preview') ? 'segments-preview' : 'segments');
-fs.mkdirSync(segDir, { recursive: true });
+if (sheet) { // stills of every scene in one picture, for a quick look before rendering
+  const br = await launch(), dir = path.join(out, 'sheet'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true }); const at = opt('at') ? opt('at').split(',').map(Number) : [0.55]; const jobs = []; story.scenes.forEach((s, i) => { if (!only || only.has(i)) at.forEach(k => jobs.push([i, k])); }); let n = 0; await Promise.all(Array.from({ length: Math.min(3, jobs.length) }, async () => { const pg = await openPage(br); while (n < jobs.length) { const j = n++, [i, k] = jobs[j]; await pg.evaluate(([i, t]) => { window.renderFrame(i, 0); return window.renderFrame(i, t); }, [i, k * story.scenes[i].duration]); await pg.screenshot({ path: path.join(dir, String(j).padStart(4, '0') + '.jpg'), type: 'jpeg', quality: 88 }); } })); await br.close(); const cols = Math.min(Number(process.env.COLS) || 6, jobs.length), rows = Math.ceil(jobs.length / cols); run('ffmpeg', ['-v', 'error', '-y', '-i', path.join(dir, '%04d.jpg'), '-vf', `scale=${preview ? 300 : 360}:-1,tile=${cols}x${rows}:padding=6`, '-frames:v', '1', path.join(out, 'sheet.jpg')]); console.log('sheet: ' + path.join(out, 'sheet.jpg')); process.exit(0); }
 
-const preview = flag('preview');
-const fps = preview ? 15 : (story.fps || 30);
-const W = preview ? 360 : (story.width || 720), H = preview ? 640 : (story.height || 1280);
-const finalW = story.output?.width || 1080, finalH = story.output?.height || 1920;
-const only = opt('only') ? opt('only').split(',').map(Number) : null;
+// a segment is reused only if the scene, the engine and the settings are unchanged
+const eng = crypto.createHash('md5'); for (const f of fs.readdirSync(HERE).filter(f => /\.(js|css|html)$/.test(f)).sort()) eng.update(fs.readFileSync(path.join(HERE, f))); const engine = eng.digest('hex'); const segDir = path.join(out, preview ? 'segments-preview' : 'segments'); fs.mkdirSync(segDir, { recursive: true }); const segs = story.scenes.map((s, i) => { const { _start, _vo, narration, sfx, music, ...vis } = s; return path.join(segDir, `${String(i).padStart(3, '0')}-${crypto.createHash('md5').update(engine + JSON.stringify([vis, story.brand, W, H, fps, i])).digest('hex').slice(0, 10)}.mp4`); });
+const todo = story.scenes.map((_, i) => i).filter(i => (!only || only.has(i)) && (flag('force') || !fs.existsSync(segs[i]))).sort((a, b) => story.scenes[b].duration - story.scenes[a].duration); const jobs = Math.max(1, Math.min(todo.length, Number(opt('jobs')) || Math.max(1, Math.floor(os.cpus().length * 0.75)))); const frames = i => Math.round((story.scenes[i]._start + story.scenes[i].duration) * fps) - Math.round(story.scenes[i]._start * fps); const all = todo.reduce((a, i) => a + frames(i), 0); let doneF = 0; const t0 = Date.now(); if (story.scenes.length - todo.length) console.log(`${story.scenes.length - todo.length} scenes already rendered or not selected`);
+const tickLog = setInterval(() => { if (doneF) console.log(`  ${doneF}/${all} frames, ${(doneF / ((Date.now() - t0) / 1000)).toFixed(1)} fps, about ${Math.ceil((all - doneF) / (doneF / ((Date.now() - t0) / 1000)))} s left`); }, 20000);
+if (todo.length) { const queue = [...todo]; let failed = null; await Promise.all(Array.from({ length: jobs }, async () => { const br = await launch(); const page = await openPage(br); while (queue.length && !failed) { const i = queue.shift(), n = frames(i), tmp = segs[i] + '.part.mp4'; const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', preview ? 'ultrafast' : 'veryfast', '-crf', preview ? '24' : '15', '-pix_fmt', 'yuv420p', '-r', String(fps), tmp], { stdio: ['pipe', 'inherit', 'inherit'] }); try { for (let f = 0; f < n; f++) { await page.evaluate(([i, t]) => window.renderFrame(i, t), [i, f / fps]); const b = await page.screenshot({ type: 'jpeg', quality: 95 }); if (!ff.stdin.write(b)) await new Promise(r => ff.stdin.once('drain', r)); doneF++; } } catch (e) { failed = `scene ${i}: ${e.message}`; } ff.stdin.end(); await new Promise(r => ff.on('close', r)); if (failed) { fs.rmSync(tmp, { force: true }); break; } fs.renameSync(tmp, segs[i]); console.log(`scene ${i} done (${n} frames)`); } await br.close(); })); clearInterval(tickLog); if (failed) die('render failed, ' + failed); } clearInterval(tickLog);
+const miss = segs.findIndex(s => !fs.existsSync(s)); if (miss >= 0) { console.log(`selected scenes done. Scene ${miss} is still missing, run again without --only to finish.`); process.exit(0); }
 
-function which(bin) { return spawnSync(process.platform === 'win32' ? 'where' : 'which', [bin]).status === 0; }
-if (!which('ffmpeg')) { console.error('ffmpeg not found. Install it first (see README).'); process.exit(1); }
-
-let chromium;
-try { ({ chromium } = require('playwright')); }
-catch { console.error('playwright not found. Run: npm i playwright && npx playwright install chromium'); process.exit(1); }
-
-// ---- optional voice-over (off by default: the reference style has no narrator)
-const voDir = path.join(outDir, 'vo'); fs.mkdirSync(voDir, { recursive: true });
-function probeDur(f) { const r = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]); return parseFloat(String(r.stdout)) || 0; }
-if (story.voice?.enabled) {
-  const voice = story.voice.name || 'id-ID-ArdiNeural';
-  story.scenes.forEach((s, i) => {
-    if (!s.narration) return;
-    const f = path.join(voDir, String(i).padStart(3, '0') + '.mp3');
-    if (!fs.existsSync(f)) {
-      const r = spawnSync('edge-tts', ['--voice', voice, '--rate', story.voice.rate || '-5%', '--text', s.narration, '--write-media', f], { stdio: 'inherit' });
-      if (r.status !== 0) { console.error('edge-tts failed (pip install edge-tts). Voice-over skipped for scene', i); return; }
-    }
-    const d = probeDur(f); s._vo = f; if (d + 0.6 > s.duration) s.duration = +(d + 0.6).toFixed(2);
-  });
-}
-
-const total = story.scenes.reduce((a, s) => a + s.duration, 0);
-console.log(`story: ${story.scenes.length} scenes, ${total.toFixed(1)} s, ${W}x${H} @ ${fps} fps${preview ? ' (preview)' : ''}`);
-
-// ---- serve engine files to the page from memory (no web server needed)
-const THREE_DIR = path.join(path.dirname(require.resolve('three', { paths: [ROOT] })), '..', 'build');
-const files = {
-  '/index.html': path.join(HERE, 'index.html'), '/overlay.css': path.join(HERE, 'overlay.css'), '/scene.js': path.join(HERE, 'scene.js'),
-  '/three.module.js': path.join(THREE_DIR, 'three.module.js'),
-  '/three.core.js': path.join(THREE_DIR, 'three.core.js'),
-};
-const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
-
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
-page.on('pageerror', e => console.error('page error:', e.message));
-await page.route('http://anim.local/**', (route) => {
-  const p = new URL(route.request().url()).pathname; const f = files[p];
-  if (!f || !fs.existsSync(f)) return route.fulfill({ status: 404, body: 'nf' });
-  route.fulfill({ status: 200, contentType: mime[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) });
-});
-await page.goto('http://anim.local/index.html');
-await page.waitForFunction(() => window.__ready === true, null, { timeout: 30000 });
-await page.evaluate((s) => window.setup(s), { ...story, width: W, height: H });
-
-const segs = [];
-const t0 = Date.now();
-for (let i = 0; i < story.scenes.length; i++) {
-  const seg = path.join(segDir, String(i).padStart(3, '0') + '.mp4'); segs.push(seg);
-  if (only && !only.includes(i)) continue;
-  if (fs.existsSync(seg) && !flag('force')) { console.log(`scene ${i}: exists, skipped`); continue; }
-  const s = story.scenes[i]; const n = Math.max(1, Math.round(s.duration * fps));
-  const tmp = seg + '.part.mp4';
-  const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-', '-c:v', 'libx264', '-preset', preview ? 'ultrafast' : 'medium',
-    '-crf', '18', '-pix_fmt', 'yuv420p', '-r', String(fps), tmp], { stdio: ['pipe', 'inherit', 'inherit'] });
-  for (let f = 0; f < n; f++) {
-    await page.evaluate(([i, t]) => window.renderFrame(i, t), [i, f / fps]);
-    const buf = await page.screenshot({ type: 'jpeg', quality: 92 });
-    if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
-    if (f % fps === 0) process.stdout.write(`\rscene ${i + 1}/${story.scenes.length}  frame ${f}/${n}   `);
-  }
-  ff.stdin.end(); await new Promise(r => ff.on('close', r));
-  fs.renameSync(tmp, seg);
-  console.log(`\rscene ${i + 1}/${story.scenes.length} done (${n} frames)            `);
-}
-await browser.close();
-if (only) { console.log('partial render done (--only)'); process.exit(0); }
-
-// ---- concat video
-const list = path.join(outDir, 'concat.txt');
-fs.writeFileSync(list, segs.map(s => `file '${s.replace(/\\/g, '/').replace(/'/g, "'\\''")}'`).join('\n'));
-const silent = path.join(outDir, preview ? 'video-preview-silent.mp4' : 'video-silent.mp4');
-spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', silent], { stdio: 'inherit' });
-
-// ---- audio: music bed + ambience + sfx (+ optional voice-over)
-const finalName = story.output?.name || path.basename(storyPath, '.json');
-const final = path.join(outDir, finalName + (preview ? '-preview' : '') + '.mp4');
-if (flag('no-audio')) { fs.copyFileSync(silent, final); }
-else {
-  const mix = path.join(outDir, 'mix.wav');
-  const timeline = path.join(outDir, 'timeline.json');
-  fs.writeFileSync(timeline, JSON.stringify({ ...story, scenes: story.scenes.map(s => ({ ...s })) }));
-  const py = spawnSync(process.platform === 'win32' ? 'python' : 'python3', [path.join(HERE, 'audio.py'), timeline, mix], { stdio: 'inherit' });
-  if (py.status !== 0) { console.error('audio step failed, writing silent video'); fs.copyFileSync(silent, final); }
-  else {
-    const vf = preview ? [] : ['-vf', `scale=${finalW}:${finalH}:flags=lanczos`];
-    spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', silent, '-i', mix, ...vf, '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p',
-      '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', final], { stdio: 'inherit' });
-  }
-}
-console.log(`\nDONE ${final}  (${probeDur(final).toFixed(2)} s, render time ${((Date.now() - t0) / 1000).toFixed(0)} s)`);
+const list = path.join(out, 'concat.txt'); fs.writeFileSync(list, segs.map(s => `file '${s.replace(/\\/g, '/').replace(/'/g, "'\\''")}'`).join('\n')); const silent = path.join(out, 'silent.mp4'); let r = run('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', silent]); if (r.status) die(r.stderr); const final = path.join(out, name + (preview ? '-preview' : '') + '.mp4');
+let mix = null; if (!flag('no-audio')) { mix = path.join(out, 'mix.wav'); const py = ['python3', 'python', 'py'].find(p => run(p, ['-c', 'import numpy']).status === 0); if (!py) die('Python 3 with numpy is needed for the sound (pip install numpy), or use --no-audio.'); r = run(py, [path.join(HERE, 'audio.py'), path.join(out, 'timeline.json'), mix], { stdio: 'inherit' }); if (r.status) die('sound step failed'); }
+r = run('ffmpeg', ['-v', 'error', '-y', '-i', silent, ...(mix ? ['-i', mix] : []), ...(preview ? [] : ['-vf', `scale=${FW}:${FH}:flags=lanczos,unsharp=5:5:0.35`]), '-c:v', 'libx264', '-preset', preview ? 'veryfast' : 'medium', '-crf', preview ? '25' : '21', '-pix_fmt', 'yuv420p', ...(mix ? ['-c:a', 'aac', '-b:a', '192k', '-shortest'] : []), '-movflags', '+faststart', final]); if (r.status) die(r.stderr); console.log(`DONE ${final}  (${dur(final).toFixed(2)} s, took ${((Date.now() - t0) / 1000).toFixed(0)} s)`);
