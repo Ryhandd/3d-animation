@@ -177,7 +177,7 @@ flowchart LR
 ## ⚠️ Good to know
 
 > [!IMPORTANT]
-> Di CPU 4 core, render final berjalan sekitar **8 frame per detik**, atau kira-kira **3 kali durasi video**. Video 8 menit butuh sekitar 25 menit. Pakai `--sheet` dulu supaya final cukup sekali.
+> Di CPU 4 core, render final butuh sekitar **4 sampai 5 kali durasi video**, sudah termasuk suara dan encoding (terukur: video 24 detik selesai dalam 1 menit 42 detik, video 49 detik dalam 3 menit 49 detik). Video 8 menit kira-kira butuh 35 sampai 40 menit. Pakai `--sheet` dulu supaya final cukup sekali.
 
 > [!WARNING]
 > Kalau memakai lagu sendiri lewat `"music"`, pastikan kamu punya hak memakainya. Musik bawaan dibuat prosedural, dan melodi *Daisy Bell* (Harry Dacre, 1892) sudah menjadi domain publik.
